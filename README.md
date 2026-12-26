@@ -38,6 +38,23 @@ public function store(ShiplicoClient $shiplico)
 
 The [SDK](https://github.com/Shiplico/shiplico-sdk-php) describes each call.
 
+### Pickup points
+
+When the buyer chose a service with a pickup point, your page can show the points near their address. The weight is in grams.
+
+```php
+Route::get('/pickup-points', fn (Request $request, ShiplicoClient $shiplico) => response()->json(
+    $shiplico->pickupPoints->list([
+        'deliveryMode' => 'Pickup point',
+        'country' => 'FR',
+        'postalCode' => $request->string('postalCode')->toString(),
+        'weight' => 1600,
+    ]),
+));
+```
+
+Save the choice of the buyer, then send its `id` and its `network` in the fields `pickupPoint` and `pickupNetwork` of the order. The delivery mode is the one of your shop. A delivery rule in Shiplico must link it to a service with a pickup point.
+
 ## Webhooks
 
 The package adds the route `/shiplico/webhook`. In Shiplico, open **Webhooks** and add the address `https://<your application>/shiplico/webhook`. Copy the secret into `SHIPLICO_WEBHOOK_SECRET`. Without the secret, every message is refused.
