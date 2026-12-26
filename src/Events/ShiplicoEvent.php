@@ -1,0 +1,31 @@
+<?php
+
+namespace Shiplico\Laravel\Events;
+
+use DateTimeImmutable;
+use Shiplico\WebhookEvent;
+
+abstract class ShiplicoEvent
+{
+    /**
+     * @param  string  $id  stays the same when Shiplico sends the message again
+     * @param  array<string, mixed>  $data
+     */
+    final public function __construct(
+        public readonly string $id,
+        public readonly DateTimeImmutable $timestamp,
+        public readonly array $data,
+    ) {}
+
+    /**
+     * @internal
+     */
+    public static function for(WebhookEvent $event): ?self
+    {
+        $class = match ($event->type) {
+            default => null,
+        };
+
+        return $class ? new $class($event->id, $event->timestamp, $event->data) : null;
+    }
+}
