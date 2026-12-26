@@ -63,3 +63,11 @@ Shiplico waits 5 seconds for the answer, so put long work in a queue. When a lis
 
 When `simulated` is `true` in the data, the label is a specimen: do not send its number to the buyer.
 
+## Configuration
+
+```bash
+php artisan vendor:publish --tag=shiplico-config
+```
+
+The file `config/shiplico.php` sets the language of the problems, the number of attempts, the path of the webhooks and the cache store.
+
