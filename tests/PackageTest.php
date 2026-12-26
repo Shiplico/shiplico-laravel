@@ -57,6 +57,14 @@ final class PackageTest extends TestCase
         $this->assertSame(['msg_1'], $this->calls);
     }
 
+    public function test_an_unknown_type_is_still_announced(): void
+    {
+        $this->listen();
+
+        $this->assertSame(204, $this->receive(type: 'something.new'));
+        $this->assertSame(['any something.new'], $this->calls);
+    }
+
     private function listen(): void
     {
         Event::listen(function (WebhookReceived $event) {
