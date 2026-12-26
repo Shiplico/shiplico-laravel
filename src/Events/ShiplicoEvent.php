@@ -27,6 +27,7 @@ abstract class ShiplicoEvent
             WebhookEvent::LABEL_REFUSED => LabelRefused::class,
             WebhookEvent::LABEL_CANCELLED => LabelCancelled::class,
             WebhookEvent::RETURN_CREATED => ReturnCreated::class,
+            WebhookEvent::BATCH_COMPLETED => BatchCompleted::class,
             default => null,
         };
 
