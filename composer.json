@@ -3,7 +3,7 @@
     "description": "Laravel package for the Shiplico API and its webhooks",
     "type": "library",
     "license": "MIT",
-    "keywords": ["shiplico", "laravel", "shipping", "labels", "tracking", "webhook"],
+    "keywords": ["shiplico", "laravel", "shipping", "checkout", "carriers", "labels", "tracking", "webhook"],
     "authors": [{"name": "Shiplico"}],
     "require": {
         "php": ">=8.2",
