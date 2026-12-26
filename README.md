@@ -7,3 +7,9 @@ This package gives the client of the [Shiplico PHP SDK](https://github.com/Shipl
 
 The API cannot create a label: a person confirms each batch in Shiplico.
 
+## Requirements
+
+- Laravel 12 or 13
+- PHP 8.2 or later
+- A Shiplico plan that includes the API: Pro, Business or Scale
+
