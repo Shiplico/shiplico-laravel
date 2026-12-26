@@ -1,0 +1,35 @@
+{
+    "name": "shiplico/shiplico-laravel",
+    "description": "Laravel package for the Shiplico API and its webhooks",
+    "type": "library",
+    "license": "MIT",
+    "keywords": ["shiplico", "laravel", "shipping", "labels", "tracking", "webhook"],
+    "authors": [{"name": "Shiplico"}],
+    "require": {
+        "php": ">=8.2",
+        "guzzlehttp/guzzle": "^7.8",
+        "laravel/framework": "^12.0 || ^13.0",
+        "shiplico/shiplico-sdk-php": "^0.1"
+    },
+    "require-dev": {
+        "larastan/larastan": "^3.0",
+        "laravel/pint": "^1.18",
+        "orchestra/testbench": "^10.0 || ^11.0",
+        "phpunit/phpunit": "^11.5 || ^12.0"
+    },
+    "autoload": {
+        "psr-4": {"Shiplico\\Laravel\\": "src/"}
+    },
+    "autoload-dev": {
+        "psr-4": {"Shiplico\\Laravel\\Tests\\": "tests/"}
+    },
+    "config": {
+        "allow-plugins": {"php-http/discovery": false},
+        "sort-packages": true
+    },
+    "extra": {
+        "laravel": {
+            "providers": ["Shiplico\\Laravel\\ShiplicoServiceProvider"]
+        }
+    }
+}
