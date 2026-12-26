@@ -65,6 +65,14 @@ final class PackageTest extends TestCase
         $this->assertSame(['any something.new'], $this->calls);
     }
 
+    public function test_a_bad_signature_is_refused(): void
+    {
+        $this->listen();
+
+        $this->assertSame(401, $this->receive(secret: 'whsec_c2VjcmV0'));
+        $this->assertSame([], $this->calls);
+    }
+
     private function listen(): void
     {
         Event::listen(function (WebhookReceived $event) {
