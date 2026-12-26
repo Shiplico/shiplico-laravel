@@ -1,0 +1,9 @@
+# Shiplico for Laravel
+
+[![CI](https://github.com/Shiplico/shiplico-laravel/actions/workflows/ci.yml/badge.svg)](https://github.com/Shiplico/shiplico-laravel/actions/workflows/ci.yml)
+[![License](https://img.shields.io/github/license/Shiplico/shiplico-laravel)](LICENSE)
+
+This package gives the client of the [Shiplico PHP SDK](https://github.com/Shiplico/shiplico-sdk-php) to a Laravel application. It also receives the webhooks of Shiplico and turns them into Laravel events.
+
+The API cannot create a label: a person confirms each batch in Shiplico.
+
