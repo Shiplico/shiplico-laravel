@@ -2,12 +2,17 @@
 
 namespace Shiplico\Laravel\Tests;
 
+use GuzzleHttp\Client;
+use GuzzleHttp\Handler\MockHandler;
+use GuzzleHttp\HandlerStack;
+use GuzzleHttp\Psr7\Response;
 use Illuminate\Support\Facades\Event;
 use Orchestra\Testbench\TestCase;
 use RuntimeException;
 use Shiplico\Laravel\Events\LabelCreated;
 use Shiplico\Laravel\Events\WebhookReceived;
 use Shiplico\Laravel\ShiplicoServiceProvider;
+use Shiplico\ShiplicoClient;
 
 final class PackageTest extends TestCase
 {
@@ -27,6 +32,19 @@ final class PackageTest extends TestCase
         $app['config']->set('shiplico.locale', 'fr');
         $app['config']->set('shiplico.webhook.secret', self::SECRET);
         $app['config']->set('cache.default', 'array');
+    }
+
+    public function test_the_client_uses_the_configuration(): void
+    {
+        $http = new MockHandler([new Response(200, [], '{"id":"1001","reference":"CMD-1001","status":"ready","problems":[],"parcels":[],"placedAt":"2027-01-15","importedAt":"2027-01-15"}')]);
+        $this->app->instance('shiplico.http', new Client(['handler' => HandlerStack::create($http)]));
+
+        $this->app->make(ShiplicoClient::class)->orders->send('1001', ['reference' => 'CMD-1001']);
+
+        $request = $http->getLastRequest();
+        $this->assertSame('https://api.shiplico.com/orders/1001', (string) $request?->getUri());
+        $this->assertSame('Bearer shiplico_test', $request->getHeaderLine('Authorization'));
+        $this->assertSame('fr', $request->getHeaderLine('Accept-Language'));
     }
 
     public function test_a_message_reaches_the_listeners_once(): void
