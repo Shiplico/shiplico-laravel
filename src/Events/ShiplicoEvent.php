@@ -24,6 +24,7 @@ abstract class ShiplicoEvent
     {
         $class = match ($event->type) {
             WebhookEvent::LABEL_CREATED => LabelCreated::class,
+            WebhookEvent::LABEL_REFUSED => LabelRefused::class,
             default => null,
         };
 
