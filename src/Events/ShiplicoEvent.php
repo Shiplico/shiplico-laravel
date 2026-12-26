@@ -23,6 +23,7 @@ abstract class ShiplicoEvent
     public static function for(WebhookEvent $event): ?self
     {
         $class = match ($event->type) {
+            WebhookEvent::LABEL_CREATED => LabelCreated::class,
             default => null,
         };
 
