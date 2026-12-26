@@ -13,3 +13,15 @@ The API cannot create a label: a person confirms each batch in Shiplico.
 - PHP 8.2 or later
 - A Shiplico plan that includes the API: Pro, Business or Scale
 
+## Installation
+
+```bash
+composer require shiplico/shiplico-laravel
+```
+
+Create a key under **API keys** in Shiplico. Keep it on your server: it opens the whole shop. Put the key in `.env`:
+
+```dotenv
+SHIPLICO_KEY=
+```
+
