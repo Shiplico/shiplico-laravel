@@ -25,3 +25,16 @@ Create a key under **API keys** in Shiplico. Keep it on your server: it opens th
 SHIPLICO_KEY=
 ```
 
+## Calls to the API
+
+```php
+use Shiplico\ShiplicoClient;
+
+public function store(ShiplicoClient $shiplico)
+{
+    $shiplico->orders->send('1001', ['reference' => 'CMD-1001']);
+}
+```
+
+The [SDK](https://github.com/Shiplico/shiplico-sdk-php) describes each call.
+
