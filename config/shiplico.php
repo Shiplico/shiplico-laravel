@@ -19,7 +19,7 @@ return [
         // The path that receives the messages. Use null to remove the route.
         'path' => 'shiplico/webhook',
 
-        // The cache store that remembers the messages, or null for the default one.
+        // The cache store that remembers the messages and the delivery modes, or null for the default one.
         'store' => null,
 
     ],

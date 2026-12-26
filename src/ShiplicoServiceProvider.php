@@ -29,6 +29,11 @@ final class ShiplicoServiceProvider extends ServiceProvider
                 $app->bound('shiplico.http') ? $app->make('shiplico.http') : new Client(['timeout' => 30]),
             );
         });
+
+        $this->app->singleton(DeliveryModes::class, fn (Application $app) => new DeliveryModes(
+            $app->make(ShiplicoClient::class),
+            $app->make('cache')->store($app->make('config')->get('shiplico.webhook.store')),
+        ));
     }
 
     public function boot(): void

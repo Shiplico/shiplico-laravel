@@ -6,10 +6,13 @@ use GuzzleHttp\Client;
 use GuzzleHttp\Handler\MockHandler;
 use GuzzleHttp\HandlerStack;
 use GuzzleHttp\Psr7\Response;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Event;
 use InvalidArgumentException;
 use Orchestra\Testbench\TestCase;
 use RuntimeException;
+use Shiplico\Laravel\DeliveryModes;
+use Shiplico\Laravel\Events\DeliveryModesUpdated;
 use Shiplico\Laravel\Events\LabelCreated;
 use Shiplico\Laravel\Events\WebhookReceived;
 use Shiplico\Laravel\ShiplicoServiceProvider;
@@ -100,6 +103,57 @@ final class PackageTest extends TestCase
 
         $this->assertSame(401, $this->receive(secret: 'whsec_c2VjcmV0'));
         $this->assertSame([], $this->calls);
+    }
+
+    public function test_the_checkout_keeps_a_copy_of_the_delivery_modes(): void
+    {
+        $http = $this->fakeModes(self::modes('Express delivery'), self::modes('Tracked delivery'));
+        $modes = $this->app->make(DeliveryModes::class);
+        Event::listen(function (DeliveryModesUpdated $event) use ($modes) {
+            $this->calls[] = $modes->all()[0]->name;
+        });
+
+        $this->assertSame(990, $modes->all()[0]->priceFor('DE', 800));
+        $this->assertSame('Express delivery', $modes->all()[0]->name);
+        $this->assertCount(1, $http);
+
+        $this->assertSame(204, $this->receive(type: 'delivery_modes.updated'));
+        $this->assertSame(['Tracked delivery'], $this->calls);
+    }
+
+    public function test_the_checkout_keeps_the_old_modes_when_the_api_fails(): void
+    {
+        $http = $this->fakeModes(self::modes('Express delivery'), new Response(403, [], '{}'));
+        $modes = $this->app->make(DeliveryModes::class);
+        $modes->all();
+
+        $copy = Cache::get('shiplico:delivery-modes');
+        Cache::forever('shiplico:delivery-modes', ['expiresAt' => 0] + $copy);
+
+        $this->assertSame('Express delivery', $modes->all()[0]->name);
+        $this->assertSame('Express delivery', $modes->all()[0]->name);
+        $this->assertCount(0, $http);
+    }
+
+    private function fakeModes(Response ...$answers): MockHandler
+    {
+        $http = new MockHandler($answers);
+        $this->app->instance('shiplico.http', new Client(['handler' => HandlerStack::create($http)]));
+
+        return $http;
+    }
+
+    private static function modes(string $name): Response
+    {
+        return new Response(200, [], (string) json_encode(['totalItems' => 1, 'member' => [[
+            'id' => '01a2b37d-e983-759f-9665-cf30719afbec',
+            'name' => $name,
+            'carrier' => 'ups',
+            'carrierName' => 'UPS',
+            'service' => 'ups_standard',
+            'currency' => 'EUR',
+            'prices' => [['country' => 'DE', 'maxWeight' => 1000, 'amount' => 990]],
+        ]]]));
     }
 
     private function listen(): void
