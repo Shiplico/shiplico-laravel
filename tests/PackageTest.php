@@ -4,6 +4,7 @@ namespace Shiplico\Laravel\Tests;
 
 use Illuminate\Support\Facades\Event;
 use Orchestra\Testbench\TestCase;
+use RuntimeException;
 use Shiplico\Laravel\Events\LabelCreated;
 use Shiplico\Laravel\Events\WebhookReceived;
 use Shiplico\Laravel\ShiplicoServiceProvider;
@@ -38,6 +39,22 @@ final class PackageTest extends TestCase
 
         $this->receive('msg_2');
         $this->assertCount(4, $this->calls);
+    }
+
+    public function test_a_message_comes_back_after_a_failure(): void
+    {
+        $fails = true;
+        Event::listen(function (LabelCreated $event) use (&$fails) {
+            if ($fails) {
+                throw new RuntimeException('The listener fails.');
+            }
+            $this->calls[] = $event->id;
+        });
+
+        $this->assertSame(500, $this->receive());
+        $fails = false;
+        $this->assertSame(204, $this->receive());
+        $this->assertSame(['msg_1'], $this->calls);
     }
 
     private function listen(): void
