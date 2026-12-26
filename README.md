@@ -38,3 +38,28 @@ public function store(ShiplicoClient $shiplico)
 
 The [SDK](https://github.com/Shiplico/shiplico-sdk-php) describes each call.
 
+## Webhooks
+
+The package adds the route `/shiplico/webhook`. In Shiplico, open **Webhooks** and add the address `https://<your application>/shiplico/webhook`. Copy the secret into `SHIPLICO_WEBHOOK_SECRET`. Without the secret, every message is refused.
+
+Then listen to an event:
+
+```php
+use Illuminate\Contracts\Queue\ShouldQueue;
+use Shiplico\Laravel\Events\LabelCreated;
+
+class SaveTrackingNumber implements ShouldQueue
+{
+    public function handle(LabelCreated $event): void
+    {
+        // $event->data['order']['id'], $event->data['trackingNumber']
+    }
+}
+```
+
+The events are `LabelCreated`, `LabelRefused`, `LabelCancelled`, `ReturnCreated` and `BatchCompleted`. `WebhookReceived` comes for every message, also for the test message `ping`.
+
+Shiplico waits 5 seconds for the answer, so put long work in a queue. When a listener fails, the answer is an error and Shiplico sends the message again, for almost six hours. After a success, the cache remembers the message for one day, and a repeat is ignored. Two servers must share this memory.
+
+When `simulated` is `true` in the data, the label is a specimen: do not send its number to the buyer.
+
