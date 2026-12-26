@@ -43,7 +43,7 @@ final class PackageTest extends TestCase
         $this->app->make(ShiplicoClient::class)->orders->send('1001', ['reference' => 'CMD-1001']);
 
         $request = $http->getLastRequest();
-        $this->assertSame('https://api.shiplico.com/orders/1001', (string) $request?->getUri());
+        $this->assertSame(ShiplicoClient::API_URL.'/orders/1001', (string) $request?->getUri());
         $this->assertSame('Bearer shiplico_test', $request->getHeaderLine('Authorization'));
         $this->assertSame('fr', $request->getHeaderLine('Accept-Language'));
     }
