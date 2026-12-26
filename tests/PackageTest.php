@@ -7,6 +7,7 @@ use GuzzleHttp\Handler\MockHandler;
 use GuzzleHttp\HandlerStack;
 use GuzzleHttp\Psr7\Response;
 use Illuminate\Support\Facades\Event;
+use InvalidArgumentException;
 use Orchestra\Testbench\TestCase;
 use RuntimeException;
 use Shiplico\Laravel\Events\LabelCreated;
@@ -45,6 +46,16 @@ final class PackageTest extends TestCase
         $this->assertSame('https://api.shiplico.com/orders/1001', (string) $request?->getUri());
         $this->assertSame('Bearer shiplico_test', $request->getHeaderLine('Authorization'));
         $this->assertSame('fr', $request->getHeaderLine('Accept-Language'));
+    }
+
+    public function test_a_missing_key_is_named(): void
+    {
+        $this->app->make('config')->set('shiplico.key', null);
+
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('SHIPLICO_KEY');
+
+        $this->app->make(ShiplicoClient::class);
     }
 
     public function test_a_message_reaches_the_listeners_once(): void
